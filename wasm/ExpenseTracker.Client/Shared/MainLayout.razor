@@ -19,7 +19,7 @@
 
 <div id="main-page">
     <div class="sidebar">
-        <NavMenu OnSidebarCreate="@(() => { ShowSpinner = false; StateHasChanged(); })" />
+        <NavMenu OnSidebarCreate="@OnSidebarCreated" />
     </div>
     <div id="addexpenseDialog" class="expense-dialog"></div>
 
@@ -32,11 +32,10 @@
             </div>
         </div>
     </div>
-
 <div class="footer">
     <div class="footer-container">
         <div class="footer-icon">
-                <img class="footer-logo" src="styles/images/ExpenseTracker.svg" alt="Expense tracker icon" />
+               <img class="footer-logo" src="styles/images/ExpenseTracker.svg" alt="Expense tracker icon" />
         </div>
         <div class="footer-content">
             <div class="title">
@@ -45,7 +44,7 @@
             </div>
             <div class="buttons">
                 <a href="https://www.syncfusion.com/downloads/blazor?tag=es-seo-blazor-demos-static-menu-trial" target="_blank" class="e-trial-btn e-btn" title="Free Trial Button" role="button"></a>
-                <a href="https://www.syncfusion.com/request-demo?tag=blazor-server-expense-tracker-showcase" target="_blank" class="e-demo-btn e-btn" title="Request Demo Button">Request Demo</a>
+                <a href="https://www.syncfusion.com/request-demo?tag=blazor-server-expense-tracker-showcase" target="_blank" class="e-demo-btn e-btn" title="Request Demo Button">Ask an Expert</a>
             </div>
         </div>
     </div>
@@ -149,7 +148,7 @@
     }
 
     .footer-content .e-trial-btn::after {
-        content: '\e85f';
+            content: '\e85f';
         font-family: 'e-icons';
     }
 
@@ -168,7 +167,7 @@
 
         .footer-content .buttons .e-trial-btn::before {
             content: 'Free Trial';
-            font-size: 12px;
+            font-size:12px;
         }
 
         .footer-content .buttons .e-trial-btn::after {
@@ -185,4 +184,13 @@
 </div>
 @code{
     private bool ShowSpinner = true;
+
+    private void OnSidebarCreated()
+    {
+        _ = InvokeAsync(() =>
+        {
+            ShowSpinner = false;
+            StateHasChanged();
+        });
+    }
 }

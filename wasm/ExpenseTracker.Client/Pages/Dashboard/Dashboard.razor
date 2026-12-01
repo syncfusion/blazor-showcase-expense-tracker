@@ -2,79 +2,141 @@
 
 @implements IDisposable;
 
-@if (ShowSpinner)
+@if (isDataLoaded)
 {
-    <div class="sb-content-overlay">
-        <div class="sb-loading">
-            <svg class="circular" height="40" width="40">
-                <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="6" stroke-miterlimit="10" />
-            </svg>
-        </div>
-    </div>
-    <style>
-        #main-page {
-            pointer-events: none;
-            cursor: auto;
-        }
-    </style>
-}
-
 <div class="control-section dashboard-page">
-    <div class="row" style="margin-bottom: 16px;">
-        <p class="page-title" style="display: inline-block;margin-bottom: -2em; margin-top: 0.175em">Dashboard</p>
-        <div class="col-md-3 col-xs-12 col-xl-6 col-lg-3 daterange overview-range-picker">
+    <div class="dashboard-header">
+        <div class="dashboard-header-content">
+            <h1 class="page-title">Good morning, Nicholas Delacruz</h1>
+            <h2 class="page-subtitle">Track your spending, manage your budget, and achieve your financial goals</h2>
+        </div>
+        <div class="dashboard-header-right">
+            <div class="overview-range-picker">
             <div id="daterange-overlay">
                 <div id="daterange-wrapper">
-					@if (Render)
-					{
-                    	<SfDateRangePicker TValue="DateTime" AllowEdit="false" ShowClearButton="false" Format="MM/dd/yyyy" StartDate="@ExpenseDataService.StartDate" EndDate="@ExpenseDataService.EndDate" Min="@minDate" Max="@maxDate">
-                        	<DateRangePickerEvents TValue="DateTime" ValueChange="OnDateRangeChange"></DateRangePickerEvents>
-                        	<DateRangePickerPresets>
-                            	<DateRangePickerPreset Label="Last Month" Start="@lastMonthStart" End="@lastMonthEnd"></DateRangePickerPreset>
-                            	<DateRangePickerPreset Label="Last 3 Months" Start="@last3MonthStart" End="@last3MonthEnd"></DateRangePickerPreset>
-                          		<DateRangePickerPreset Label="All Time" Start="@allTimeStart" End="@allTimeEnd"></DateRangePickerPreset>
-                        	</DateRangePickerPresets>
-                    	</SfDateRangePicker>
-					}
+                    <SfDateRangePicker TValue="DateTime" AllowEdit="false" ShowClearButton="false" Format="MM/dd/yyyy" StartDate="@ExpenseDataService.StartDate" EndDate="@ExpenseDataService.EndDate" Min="@minDate" Max="@maxDate">
+                        <DateRangePickerEvents TValue="DateTime" ValueChange="OnDateRangeChange"></DateRangePickerEvents>
+                        <DateRangePickerPresets>
+                            <DateRangePickerPreset Label="Last Month" Start="@lastMonthStart" End="@lastMonthEnd"></DateRangePickerPreset>
+                            <DateRangePickerPreset Label="Last 3 Months" Start="@last3MonthStart" End="@last3MonthEnd"></DateRangePickerPreset>
+                            <DateRangePickerPreset Label="All Time" Start="@allTimeStart" End="@allTimeEnd"></DateRangePickerPreset>
+                        </DateRangePickerPresets>
+                    </SfDateRangePicker>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- Modern Stat Cards -->
+    <div>
+        <ExpCards @ref="CardsRef" IncomeData="@IncomeData" ExpenseData="@ExpenseData"></ExpCards>
+    </div>
+
+    <!-- Summary Stats Section -->
+    <div class="summary-stats-container">
+        <div class="summary-stat-card">
+            <div class="summary-stat-label">Average Transaction</div>
+            <div class="summary-stat-value">@AverageTransaction</div>
+        </div>
+        <div class="summary-stat-card">
+            <div class="summary-stat-label">Monthly Savings</div>
+            <div class="summary-stat-value">@MonthlySavings</div>
+        </div>
+        <div class="summary-stat-card">
+            <div class="summary-stat-label">Top Category</div>
+            <div class="summary-stat-value">@TopCategory</div>
+        </div>
+        <div class="summary-stat-card">
+            <div class="summary-stat-label">Average Daily Spend</div>
+            <div class="summary-stat-value">@AverageDailySpend</div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-container">
+        <div class="chart-card">
+            <ExpPieChart @ref="PieChartRef" ExpenseData="@ExpenseData"></ExpPieChart>
+        </div>
+
+        <div class="chart-card">
+            <div style="display: flex; gap: 20px;">
+                <div style="flex: 1;">
+                    <ExpColumnChart ColChartIncomeData="@ColChartIncomeData" ColChartExpenseData="@ColChartExpenseData"></ExpColumnChart>
                 </div>
             </div>
         </div>
     </div>
-    <div>
-        <ExpCards @ref="CardsRef" IncomeData="@IncomeData" ExpenseData="@ExpenseData"></ExpCards>
-    </div>
-    <ExpPieChart @ref="PieChartRef" Render="@Render" ExpenseData="@ExpenseData"></ExpPieChart>
-    <div>
-        <div>
-            <div class="line-chart-area">
-                <ExpLineChart @ref="lineChart" Render="@Render" LineChartData="@LineChartData"></ExpLineChart>
-            </div>
-            <div class="column-chart-area">
-                <ExpColumnChart @ref="columnChart" Render="@Render" ColChartIncomeData="@ColChartIncomeData" ColChartExpenseData="@ColChartExpenseData"></ExpColumnChart>
+
+    <!-- Balance Trend & Recent Transactions Side by Side -->
+    <div class="side-by-side-container">
+        <div class="balance-trend-section">
+            <div class="chart-card">
+                <ExpLineChart LineChartData="@LineChartData"></ExpLineChart>
             </div>
         </div>
-        <ExpGrid Render="@Render" RecentExpenseData="@RecentExpenseData" ExpenseGridCreated="@(() => { ShowSpinner = false; StateHasChanged(); })"></ExpGrid>
+
+        <div class="recent-transactions-section">
+            <ExpGrid RecentExpenseData="@RecentExpenseData"></ExpGrid>
+        </div>
     </div>
 </div>
+}
+else{
+    <div class="content-wrapper-skeleton">
+            <div style="margin-bottom: 16px;">
+                <SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Text" Height="15px"></SfSkeleton>
+            </div>
+            <div class="desktop-skeleton">
+                <div class="card-container-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100px" Width="100%"></SfSkeleton></div>
+                <div class="card-container-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100px" Width="100%"></SfSkeleton></div>
+                <div class="card-container-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100px" Width="100%"></SfSkeleton></div>
+                <div class="card-container-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100px" Width="100%"></SfSkeleton></div>
+                <div class="pie-chart-container-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100%" Width="100%"></SfSkeleton></div>
+                <div>
+                    <div class="recent-expense-grid-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100%" Width="100%"></SfSkeleton></div>
+                    <div class="recent-expense-grid-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100%" Width="100%"></SfSkeleton></div>
+                </div>
+                <div class="recent-transaction-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100%" Width="100%"></SfSkeleton></div>
+            </div>
+            <div class="mobile-skeleton">
+                <div>
+                    <div class="card-container-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100px" Width="100%"></SfSkeleton></div>
+                    <div class="card-container-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100px" Width="100%"></SfSkeleton></div>
+                </div>
+                <div>
+                    <div class="card-container-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100px" Width="100%"></SfSkeleton></div>
+                    <div class="card-container-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100px" Width="100%"></SfSkeleton></div>
+                </div>
+                <div class="pie-chart-container-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100%" Width="100%"></SfSkeleton></div>
+                <div class="recent-expense-grid-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100%" Width="100%"></SfSkeleton></div>
+                <div class="recent-expense-grid-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100%" Width="100%"></SfSkeleton></div>
+                <div class="recent-transaction-skeleton"><SfSkeleton Shape="Syncfusion.Blazor.Notifications.SkeletonType.Rectangle" Height="100%" Width="100%"></SfSkeleton></div>
+            </div>
+    </div>
+}
 
-@code{
+@code {
     [CascadingParameter]
-    private ExpenseDataService ExpenseDataService { get; set; }
+    private ExpenseDataService ExpenseDataService { get; set; } = default!;
 
-    private ExpCards CardsRef;
-    private ExpPieChart PieChartRef;
-    private ExpLineChart lineChart;
-    private ExpColumnChart columnChart;
-    private List<ExpenseData> LineChartData;
-    private List<ExpenseData> ColChartIncomeData;
-    private List<ExpenseData> ColChartExpenseData;
-    private IEnumerable<ExpenseData> RecentExpenseData;
-    private IEnumerable<ExpenseData> IncomeData;
-    private IEnumerable<ExpenseData> ExpenseData;
-    private List<TempExpenseData> TempExpenseDS;
-    private List<TempExpenseData> TempIncomeDS;
-    private bool ShowSpinner = true;
-    private bool Render;
+    private ExpCards? CardsRef;
+    private ExpPieChart? PieChartRef;
+    private List<ExpenseData> LineChartData = new();
+    private List<ExpenseData> ColChartIncomeData = new();
+    private List<ExpenseData> ColChartExpenseData = new();
+    private IEnumerable<ExpenseData> RecentExpenseData = new List<ExpenseData>();
+    private IEnumerable<ExpenseData> IncomeData = new List<ExpenseData>();
+    private IEnumerable<ExpenseData> ExpenseData = new List<ExpenseData>();
+    private List<TempExpenseData> TempExpenseDS = new();
+    private List<TempExpenseData> TempIncomeDS = new();
+    
+    // Summary Stats
+    private string AverageTransaction = "$0";
+    private string MonthlySavings = "$0";
+    private string TopCategory = "-";
+    private string AverageDailySpend = "$0";
+    
     private DateTime minDate = new DateTime(2019, 06, 01, 00, 00, 00);
     private DateTime maxDate = new DateTime(2019, 11, 30, 23, 59, 59);
     private DateTime lastMonthStart = new DateTime(2019, 10, 01, 00, 00, 00);
@@ -83,26 +145,12 @@
     private DateTime last3MonthEnd = new DateTime(2019, 11, 30, 23, 59, 59);
     private DateTime allTimeStart = new DateTime(2019, 06, 01, 00, 00, 00);
     private DateTime allTimeEnd = new DateTime(2019, 11, 30, 23, 58, 58);
+    private bool isDataLoaded;
 
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
         InitializeData();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            await InvokeAsync(async () =>
-            {
-                await Task.Delay(1);
-                Render = true;
-                this.UpdateChartData();
-                StateHasChanged();
-            });
-        }
     }
 
     private void InitializeData()
@@ -115,7 +163,6 @@
         TempExpenseDS = new List<TempExpenseData>();
         TempIncomeDS = new List<TempExpenseData>();
         var CurDateTime = new ExpenseData();
-        var LineDS = new List<ExpenseData>();
         foreach (var data in commonData)
         {
             var tempData = new ExpenseData { Amount = data.Amount, Category = data.Category, DateTime = data.DateTime, Description = data.Description, FormattedDate = data.FormattedDate, MonthFull = data.MonthFull, MonthShort = data.MonthShort, PaymentMode = data.PaymentMode, TransactionType = data.TransactionType, UniqueId = data.UniqueId };
@@ -153,29 +200,44 @@
             }
         }
         ExpenseData = ExpenseD; IncomeData = IncomeD;
-        LineChartData = LineDS;
         RecentExpenseData = commonData.OrderByDescending(s => s.DateTime).Take(5);
+        
+        // Calculate summary stats
+        CalculateSummaryStats(commonData);
     }
-
-    private void UpdateChartData()
+    
+    private void CalculateSummaryStats(IEnumerable<ExpenseData> data)
     {
-        var LineD = new List<TempExpenseData>();
-        var LineDS = new List<ExpenseData>();
-        var ColIncomeDS = new List<ExpenseData>();
-        foreach (var data in this.TempIncomeDS)
+        if (data.Count() == 0)
         {
-            ColIncomeDS.Add(data.ExpenseData);
-            ProcessLineData(data.ExpenseData, LineD, LineDS);
+            AverageTransaction = "$0";
+            MonthlySavings = "$0";
+            TopCategory = "-";
+            AverageDailySpend = "$0";
+            return;
         }
-        ColChartIncomeData = ColIncomeDS;
-        var ColExpenseDS = new List<ExpenseData>();
-        foreach (var data in TempExpenseDS)
-        {
-            ColExpenseDS.Add(data.ExpenseData);
-            ProcessLineData(data.ExpenseData, LineD, LineDS);
-        }
-        ColChartExpenseData = ColExpenseDS;
-        LineChartData = LineDS;
+        
+        // Average Transaction
+        int avgTransaction = (int)data.Average(x => x.Amount);
+        AverageTransaction = CommonService.GetCurrencyVal(avgTransaction);
+        
+        // Monthly Savings (Income - Expenses)
+        int totalIncome = data.Where(x => x.TransactionType == "Income").Sum(x => x.Amount);
+        int totalExpense = data.Where(x => x.TransactionType == "Expense").Sum(x => x.Amount);
+        int savings = totalIncome - totalExpense;
+        MonthlySavings = CommonService.GetCurrencyVal(savings);
+        
+        // Top Category
+        var topCat = data.GroupBy(x => x.Category)
+            .OrderByDescending(g => g.Count())
+            .FirstOrDefault();
+        TopCategory = topCat?.Key ?? "-";
+        
+        // Average Daily Spend
+        var dateRange = data.Select(x => x.DateTime.Date).Distinct().Count();
+        int totalExpenseAmount = data.Where(x => x.TransactionType == "Expense").Sum(x => x.Amount);
+        int avgDaily = dateRange > 0 ? totalExpenseAmount / dateRange : 0;
+        AverageDailySpend = CommonService.GetCurrencyVal(avgDaily);
     }
 
     private void ProcessLineData(ExpenseData data, List<TempExpenseData> LineD, List<ExpenseData> LineDS)
@@ -195,16 +257,15 @@
         }
     }
 
-    private async Task OnDateRangeChange(RangePickerEventArgs<DateTime> args)
+    private void OnDateRangeChange(RangePickerEventArgs<DateTime> args)
     {
         ExpenseDataService.SetDate(args.StartDate, args.EndDate);
         InitializeData();
-        UpdateChartData();
+        if (this.CardsRef != null)
+            this.CardsRef.RefreshCards(IncomeData, ExpenseData);
+        if (this.PieChartRef != null)
+            this.PieChartRef.RefreshPieChart(ExpenseData);
         StateHasChanged();
-        await lineChart?.Refresh(LineChartData);
-        await columnChart?.Refresh(ColChartIncomeData, ColChartExpenseData);
-        CardsRef?.RefreshCards(IncomeData, ExpenseData);
-        PieChartRef?.RefreshPieChart(ExpenseData);
     }
 
     public void Dispose()
@@ -216,7 +277,39 @@
     private class TempExpenseData
     {
         public int Month { get; set; }
-        public ExpenseData ExpenseData { get; set; }
+        public ExpenseData ExpenseData { get; set; } = new();
+    }
+
+    private async void LoadData()
+    {
+        var LineD = new List<TempExpenseData>();
+        var LineDS = new List<ExpenseData>();
+        var ColIncomeDS = new List<ExpenseData>();
+        foreach (var data in this.TempIncomeDS)
+        {
+            ColIncomeDS.Add(data.ExpenseData);
+            ProcessLineData(data.ExpenseData, LineD, LineDS);
+        }
+        ColChartIncomeData = ColIncomeDS;
+        var ColExpenseDS = new List<ExpenseData>();
+        foreach (var data in TempExpenseDS)
+        {
+            ColExpenseDS.Add(data.ExpenseData);
+            ProcessLineData(data.ExpenseData, LineD, LineDS);
+        }
+        ColChartExpenseData = ColExpenseDS;
+        LineChartData = LineDS;
+        await Task.Delay(500);
+        isDataLoaded = true;
+        StateHasChanged();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            LoadData();
+        }
     }
 }
 
@@ -229,5 +322,73 @@
     .sidebar-Rightpane {
         padding-bottom: 18px;
         margin-right: -2px;
+    }
+
+    /*skeleton*/
+    .e-skeleton.e-skeleton-text, .e-skeleton.e-skeleton-square, .e-skeleton.e-skeleton-rectangle, .e-skeleton.e-skeleton-circle {
+        background-color: #83808014;
+    }
+
+    .card-container-skeleton {
+        display: inline-block;
+        width: 23%;
+        margin: 5px;
+    }
+
+    .content-wrapper-skeleton {
+        padding: 10px;
+    }
+
+    .mobile-skeleton {
+        display: none;
+    }
+
+    .pie-chart-container-skeleton {
+        width: 98%;
+        height: 450px;
+    }
+
+    .recent-expense-grid-skeleton {
+        width: 48.3%;
+        margin: 10px 10px 10px 0px;
+        height: 450px;
+        display: inline-block;
+    }
+
+    .recent-transaction-skeleton {
+        width: 97.8%;
+        height: 350px;
+    }
+
+    @@media (max-width:991px) {
+        .mobile-skeleton {
+            display: block;
+        }
+
+        .desktop-skeleton {
+            display: none;
+        }
+
+        .card-container-skeleton {
+            display: inline-block;
+            width: 48.5%;
+            margin: 0;
+        }
+
+        .pie-chart-container-skeleton {
+            height: 853px;
+        }
+    }
+
+    @@media (max-width:956px) {
+        .recent-expense-grid-skeleton {
+            width: 47.5%;
+        }
+    }
+
+    @@media (max-width:767px) {
+        .recent-expense-grid-skeleton {
+            width: 98%;
+        }
     }
 </style>
